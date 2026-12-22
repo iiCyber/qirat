@@ -183,7 +183,7 @@ private enum CoinGeometry {
     static func make() -> SCNGeometry {
         let front = profile()
         let outline = front + front.reversed().map { SIMD2($0.x, -$0.y) }
-        let segments = 720
+        let segments = 360
         let row = outline.count
 
         var positions: [SIMD3<Float>] = []

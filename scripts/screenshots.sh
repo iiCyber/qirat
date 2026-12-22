@@ -20,12 +20,16 @@ capture() {
   xcrun simctl io "$device" screenshot --type=png "$output/$name.png" >/dev/null 2>&1
 }
 
+# الرسم ثلاثي الأبعاد بطيء في محاكي الخادم، فنلتقط مرتين.
+capture splash 8 -demo splash
+sleep 12
+xcrun simctl io "$device" screenshot --type=png "$output/splash-late.png" >/dev/null 2>&1
+
 for theme in light dark; do
   for demo in vat percent discount fx picker; do
     capture "$demo-$theme" 3 -skipSplash YES -theme "$theme" -demo "$demo"
   done
 done
-capture splash 5 -demo splash
 
 xcrun simctl terminate "$device" com.iicyber.qirat
 sleep 4
