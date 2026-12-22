@@ -134,7 +134,7 @@ struct ConverterView: View {
                     HStack(spacing: 7) {
                         unitText("1", code: from)
                         Text(verbatim: "=").font(.amount(16)).foregroundStyle(Palette.gold)
-                        unitText(rate.formatted(minFraction: 2, maxFraction: rate < 1 ? 6 : 4), code: to)
+                        unitText(rate.amountText(minFraction: 2, maxFraction: rate < 1 ? 6 : 4), code: to)
                     }
                     .environment(\.layoutDirection, .leftToRight)
                     .foregroundStyle(Palette.text)
@@ -217,7 +217,7 @@ struct ConverterView: View {
     }
 
     private func format(_ value: Decimal, code: String) -> String {
-        value.formatted(minFraction: 2, maxFraction: fraction(value, code: code))
+        value.amountText(minFraction: 2, maxFraction: fraction(value, code: code))
     }
 
     private static func makeStore() -> RatesStore {

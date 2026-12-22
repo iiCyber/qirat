@@ -8,7 +8,7 @@ extension Locale {
 
 extension Decimal {
     /// تنسيق بأرقام 123 وفواصل آلاف.
-    func formatted(minFraction: Int = 2, maxFraction: Int = 2, grouping: Bool = true) -> String {
+    func amountText(minFraction: Int = 2, maxFraction: Int = 2, grouping: Bool = true) -> String {
         let formatter = NumberFormatter()
         formatter.locale = .posix
         formatter.numberStyle = .decimal
@@ -23,6 +23,6 @@ extension Decimal {
 
     /// الصيغة المنسوخة للحافظة: بلا فواصل آلاف حتى تُلصق في أي تطبيق كرقم.
     func plain(maxFraction: Int = 2) -> String {
-        formatted(minFraction: 0, maxFraction: maxFraction, grouping: false)
+        amountText(minFraction: 0, maxFraction: maxFraction, grouping: false)
     }
 }

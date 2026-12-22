@@ -70,7 +70,7 @@ final class CalculatorTests: XCTestCase {
     }
 
     func testFormatting() {
-        XCTAssertEqual(d("1234567.5").formatted(), "1,234,567.50")
+        XCTAssertEqual(d("1234567.5").amountText(), "1,234,567.50")
         XCTAssertEqual(d("1234567.5").plain(), "1234567.5")
     }
 

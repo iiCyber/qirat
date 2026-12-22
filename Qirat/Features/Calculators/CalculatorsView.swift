@@ -195,7 +195,7 @@ private struct ResultCard: View {
             .frame(height: 44)
 
             MoneyText(
-                text: value.map { $0.formatted(minFraction: minFraction, maxFraction: maxFraction) } ?? "—",
+                text: value.map { $0.amountText(minFraction: minFraction, maxFraction: maxFraction) } ?? "—",
                 size: 46,
                 weight: .semibold,
                 unit: value == nil ? .none : unit,
@@ -214,7 +214,7 @@ private struct ResultCard: View {
                         .font(.arabic(15))
                         .foregroundStyle(Palette.cardSecondary)
                     Spacer()
-                    MoneyText(text: row.value.formatted(), size: 18, symbolColor: Palette.cardGold)
+                    MoneyText(text: row.value.amountText(), size: 18, symbolColor: Palette.cardGold)
                         .foregroundStyle(Palette.cardText)
                     CopyButton(value: row.value.plain(), label: row.title)
                 }
