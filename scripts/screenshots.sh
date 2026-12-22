@@ -26,3 +26,12 @@ for theme in light dark; do
   done
 done
 capture splash 5 -demo splash
+
+# معاينة الأيقونة بتأثير Liquid Glass كما يرسمها النظام.
+ictool=$(find "$(xcode-select -p)/.." -name ictool -type f 2>/dev/null | head -1)
+if [ -n "$ictool" ]; then
+  for rendition in Default Dark TintedDark ClearLight; do
+    "$ictool" Qirat/Resources/AppIcon.icon --export-image --output-file "$output/icon-$rendition.png" \
+      --platform iOS --rendition "$rendition" --width 1024 --height 1024 --scale 1
+  done
+fi
