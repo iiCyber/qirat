@@ -1,0 +1,14 @@
+.DS_Store
+build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.ipa
+
+# ملفات خط ثمانية: الترخيص يمنع رفعها أو استضافتها. تُحقن وقت البناء فقط.
+*.otf
+*.ttf
+*.woff
+*.woff2
+*.qfont
+fonts.tar*
