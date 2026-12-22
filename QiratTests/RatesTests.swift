@@ -30,6 +30,13 @@ final class RatesTests: XCTestCase {
         XCTAssertEqual(snapshot.rates["USD"], 1)
     }
 
+    func testPeggedCurrenciesUseTheOfficialRateUnlessTheMarketMovesAway() {
+        let rates = RatesService.applyingPegs(to: ["SAR": Decimal(string: "3.7586785")!, "QAR": 4, "EUR": 0.9])
+        XCTAssertEqual(rates["SAR"], Decimal(string: "3.75"))
+        XCTAssertEqual(rates["QAR"], 4)
+        XCTAssertEqual(rates.count, 3)
+    }
+
     func testDecodingRejectsResponseWithoutRiyal() {
         let json = "{\"data\":{\"currency\":\"USD\",\"rates\":{\"EUR\":\"0.8\"}}}"
         XCTAssertThrowsError(try RatesService.decodeCoinbase(Data(json.utf8), now: .now))

@@ -74,12 +74,26 @@ struct RatesService: RatesProviding {
         return try snapshot(.exchangeRateAPI, response.rates, date: Date(timeIntervalSince1970: response.time_last_update_unix))
     }
 
+    /// أسعار الربط الرسمية بالدولار. سعر السوق الذي يعيده المصدر يحيد عنها بأجزاء من المئة.
+    private static let pegs: [String: Decimal] = [
+        "SAR": Decimal(string: "3.75")!, "AED": Decimal(string: "3.6725")!, "QAR": Decimal(string: "3.64")!,
+        "BHD": Decimal(string: "0.376")!, "OMR": Decimal(string: "0.3845")!,
+    ]
+
+    /// يعتمد السعر الرسمي ما دام سعر السوق ضمن 1% منه، وإلا فسعر السوق.
+    static func applyingPegs(to rates: [String: Decimal]) -> [String: Decimal] {
+        rates.merging(pegs) { market, official in
+            abs(market - official) / official <= Decimal(string: "0.01")! ? official : market
+        }
+        .filter { rates[$0.key] != nil }
+    }
+
     /// يبقي العملات المعروفة فقط (Coinbase يعيد العملات الرقمية أيضاً) ويرفض رداً بلا الريال.
     private static func snapshot(_ source: RatesSnapshot.Source, _ rates: [String: Decimal], date: Date) throws -> RatesSnapshot {
         let known = Set(CurrencyCatalog.all.map(\.code))
         var valid = rates.filter { known.contains($0.key) && $0.value > 0 }
         valid["USD"] = 1
         guard valid["SAR"] != nil, valid.count > 20 else { throw Failure.badResponse }
-        return RatesSnapshot(source: source, rates: valid, date: date)
+        return RatesSnapshot(source: source, rates: applyingPegs(to: valid), date: date)
     }
 }
