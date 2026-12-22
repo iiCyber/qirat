@@ -2,7 +2,7 @@ name: Build unsigned IPA
 
 on:
   push:
-    branches: [main, dev]
+    branches: [main, dev, dev-intel]
     paths-ignore: ["**.md"]
   workflow_dispatch:
 
@@ -16,7 +16,7 @@ concurrency:
 jobs:
   # مهمة واحدة عمداً: خوادم macOS مزدحمة أحياناً، وكل مهمة إضافية تنتظر دوراً مستقلاً.
   build:
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6
