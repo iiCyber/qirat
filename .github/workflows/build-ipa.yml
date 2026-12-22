@@ -14,14 +14,15 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test:
+  # مهمة واحدة عمداً: خوادم macOS مزدحمة أحياناً، وكل مهمة إضافية تنتظر دوراً مستقلاً.
+  build:
     runs-on: macos-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6
 
       - name: Prepare fonts
-        env: &fonts
+        env:
           FONTS_1: ${{ secrets.FONTS_1 }}
           FONTS_2: ${{ secrets.FONTS_2 }}
           FONTS_3: ${{ secrets.FONTS_3 }}
@@ -30,30 +31,7 @@ jobs:
           FONTS_6: ${{ secrets.FONTS_6 }}
           FONTS_7: ${{ secrets.FONTS_7 }}
           FONTS_8: ${{ secrets.FONTS_8 }}
-        run: scripts/restore_fonts.sh
-
-      - name: Test
-        run: |
-          xcodebuild test -project Qirat.xcodeproj -scheme Qirat \
-            -destination 'platform=iOS Simulator,name=iPhone 17 Pro Max' \
-            -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO -quiet
-
-      - name: Screenshots
-        run: scripts/screenshots.sh DerivedData/Build/Products/Debug-iphonesimulator/Qirat.app screenshots
-
-      - uses: actions/upload-artifact@v6
-        with:
-          name: screenshots
-          path: screenshots
-
-  ipa:
-    runs-on: macos-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v6
-
-      - name: Prepare fonts
-        env: *fonts
+          FONTS_9: ${{ secrets.FONTS_9 }}
         run: scripts/restore_fonts.sh
 
       - name: Build
@@ -75,18 +53,28 @@ jobs:
           name: Qirat-unsigned-ipa
           path: Qirat-unsigned.ipa
 
-  release:
-    if: github.ref == 'refs/heads/main'
-    needs: [test, ipa]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v6
+      - name: Test
+        run: |
+          xcodebuild test -project Qirat.xcodeproj -scheme Qirat \
+            -destination 'platform=iOS Simulator,name=iPhone 17 Pro Max' \
+            -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO -quiet
+
+      - name: Screenshots
+        if: github.ref != 'refs/heads/main'
+        run: scripts/screenshots.sh DerivedData/Build/Products/Debug-iphonesimulator/Qirat.app screenshots
+
+      - uses: actions/upload-artifact@v6
+        if: always() && github.ref != 'refs/heads/main'
         with:
-          name: Qirat-unsigned-ipa
+          name: screenshots
+          path: screenshots
+          if-no-files-found: ignore
+
       - name: Publish release
+        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: v1.0.${{ github.run_number }}
         run: |
-          gh release create "$TAG" Qirat-unsigned.ipa --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "قيراط $TAG" --notes "ملف IPA غير موقّع. وقّعه عبر Sideloadly ثم ثبّته على iOS 26 أو أحدث."
+          gh release create "$TAG" Qirat-unsigned.ipa --target "$GITHUB_SHA" --title "قيراط $TAG" \
+            --notes "ملف IPA غير موقّع. وقّعه عبر Sideloadly ثم ثبّته على iOS 26 أو أحدث."
