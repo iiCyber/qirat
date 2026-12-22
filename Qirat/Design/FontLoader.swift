@@ -12,6 +12,10 @@ enum FontLoader {
     static func registerBundledFonts() {
         guard let url = Bundle.main.url(forResource: "Fonts", withExtension: "qfont"),
               let pack = try? Data(contentsOf: url) else { return }
+        register(pack)
+    }
+
+    static func register(_ pack: Data) {
         for font in unpack(pack) {
             guard let provider = CGDataProvider(data: font as CFData),
                   let graphicsFont = CGFont(provider) else { continue }

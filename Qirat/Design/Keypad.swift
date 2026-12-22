@@ -63,7 +63,7 @@ private struct KeyStyle: ButtonStyle {
             .font(.system(size: 25, weight: .regular).monospacedDigit())
             .foregroundStyle(Palette.text)
             .frame(maxWidth: .infinity)
-            .frame(height: 50)
+            .frame(height: 58)
             .background(configuration.isPressed ? Palette.hairline : Palette.surface, in: .rect(cornerRadius: 16))
             .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Palette.hairline.opacity(0.7), lineWidth: 1))
             .scaleEffect(configuration.isPressed ? 0.97 : 1)

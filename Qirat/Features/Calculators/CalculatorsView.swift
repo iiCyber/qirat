@@ -63,7 +63,7 @@ private struct VATView: View {
                     model.vatMode == .add
                         ? .init(title: "المبلغ الأساسي", value: result.base)
                         : .init(title: "الإجمالي شامل الضريبة", value: result.total),
-                    .init(title: "قيمة الضريبة 15%", value: result.tax),
+                    .init(title: "قيمة الضريبة \u{2066}15%\u{2069}", value: result.tax),
                 ]
             )
             SegmentedPicker(
