@@ -1,0 +1,92 @@
+name: Build unsigned IPA
+
+on:
+  push:
+    branches: [main, dev]
+    paths-ignore: ["**.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Prepare fonts
+        env: &fonts
+          FONTS_1: ${{ secrets.FONTS_1 }}
+          FONTS_2: ${{ secrets.FONTS_2 }}
+          FONTS_3: ${{ secrets.FONTS_3 }}
+          FONTS_4: ${{ secrets.FONTS_4 }}
+          FONTS_5: ${{ secrets.FONTS_5 }}
+          FONTS_6: ${{ secrets.FONTS_6 }}
+          FONTS_7: ${{ secrets.FONTS_7 }}
+          FONTS_8: ${{ secrets.FONTS_8 }}
+        run: scripts/restore_fonts.sh
+
+      - name: Test
+        run: |
+          xcodebuild test -project Qirat.xcodeproj -scheme Qirat \
+            -destination 'platform=iOS Simulator,name=iPhone 17 Pro Max' \
+            -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO -quiet
+
+      - name: Screenshots
+        run: scripts/screenshots.sh DerivedData/Build/Products/Debug-iphonesimulator/Qirat.app screenshots
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: screenshots
+          path: screenshots
+
+  ipa:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Prepare fonts
+        env: *fonts
+        run: scripts/restore_fonts.sh
+
+      - name: Build
+        run: |
+          xcodebuild build -project Qirat.xcodeproj -scheme Qirat -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath DerivedData \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" -quiet
+
+      - name: Package
+        run: |
+          mkdir -p Payload
+          cp -R DerivedData/Build/Products/Release-iphoneos/Qirat.app Payload/
+          zip -qry Qirat-unsigned.ipa Payload
+          ls -lh Qirat-unsigned.ipa
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Qirat-unsigned-ipa
+          path: Qirat-unsigned.ipa
+
+  release:
+    if: github.ref == 'refs/heads/main'
+    needs: [test, ipa]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          name: Qirat-unsigned-ipa
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v1.0.${{ github.run_number }}
+        run: |
+          gh release create "$TAG" Qirat-unsigned.ipa --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "قيراط $TAG" --notes "ملف IPA غير موقّع. وقّعه عبر Sideloadly ثم ثبّته على iOS 26 أو أحدث."
