@@ -2,7 +2,7 @@ name: Build unsigned IPA
 
 on:
   push:
-    branches: [main, dev, dev-intel]
+    branches: [main, dev]
     paths-ignore: ["**.md"]
   workflow_dispatch:
 
@@ -14,7 +14,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # مهمة واحدة عمداً: خوادم macOS مزدحمة أحياناً، وكل مهمة إضافية تنتظر دوراً مستقلاً.
+  # مهمة واحدة على خادم Intel عمداً: خوادم macos-latest (arm64) مزدحمة وتُلغى المهام قبل أن تبدأ.
+  # الناتج نفسه في الحالتين، فالتطبيق يُبنى لمعالج iPhone.
   build:
     runs-on: macos-26-intel
     timeout-minutes: 45
@@ -63,18 +64,17 @@ jobs:
         if: github.ref != 'refs/heads/main'
         run: scripts/screenshots.sh DerivedData/Build/Products/Debug-iphonesimulator/Qirat.app screenshots
 
-      - uses: actions/upload-artifact@v6
-        if: always() && github.ref != 'refs/heads/main'
-        with:
-          name: screenshots
-          path: screenshots
-          if-no-files-found: ignore
-
+      # الدفع إلى main ينشر إصداراً، والدفع إلى dev ينشر معاينة مع لقطات الشاشة.
       - name: Publish release
-        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: v1.0.${{ github.run_number }}
+          VERSION: 1.0.${{ github.run_number }}
         run: |
-          gh release create "$TAG" Qirat-unsigned.ipa --target "$GITHUB_SHA" --title "قيراط $TAG" \
-            --notes "ملف IPA غير موقّع. وقّعه عبر Sideloadly ثم ثبّته على iOS 26 أو أحدث."
+          notes="ملف IPA غير موقّع. وقّعه عبر Sideloadly ثم ثبّته على iOS 26 أو أحدث."
+          if [ "$GITHUB_REF" = refs/heads/main ]; then
+            gh release create "v$VERSION" Qirat-unsigned.ipa --target "$GITHUB_SHA" --title "قيراط $VERSION" --notes "$notes"
+          else
+            zip -qr screenshots.zip screenshots
+            gh release create "preview-$VERSION" Qirat-unsigned.ipa screenshots.zip --prerelease \
+              --target "$GITHUB_SHA" --title "معاينة $VERSION" --notes "$notes"
+          fi
