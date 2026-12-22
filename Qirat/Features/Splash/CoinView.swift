@@ -57,12 +57,12 @@ final class CoinScene {
     let camera = SCNNode()
     private let coin = SCNNode()
     /// تستقر العملة بميل خفيف ليبقى سُمكها ظاهراً.
-    private static let restingAngles = SCNVector3(0.1, -0.32, 0)
+    private static let restingAngles = SCNVector3(0.1, -0.45, 0)
 
     init() {
         scene.background.contents = UIColor.clear
         scene.lightingEnvironment.contents = Self.studioLighting()
-        scene.lightingEnvironment.intensity = 2.2
+        scene.lightingEnvironment.intensity = 2.5
 
         camera.camera = SCNCamera()
         camera.camera?.fieldOfView = 26
@@ -155,7 +155,7 @@ final class CoinScene {
         format.scale = 1
         return UIGraphicsImageRenderer(size: size, format: format).image { renderer in
             let context = renderer.cgContext
-            let sky = [0x5E533C, 0x3E3422, 0x1C170E, 0x090704].map { UIColor(hex: $0).cgColor }
+            let sky = [0x85765A, 0x64563A, 0x3A301F, 0x15110B].map { UIColor(hex: $0).cgColor }
             if let gradient = CGGradient(
                 colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: sky as CFArray, locations: [0, 0.42, 0.55, 1]
             ) {
